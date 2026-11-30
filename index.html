@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = savedTheme ?? "light dark";
+    } catch {
+      /* Ignore storage errors */
+    }
+  </script>
+  <title>منصة مسار الـ Backend — Route Academy (Week 4–20)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">تخطي إلى المحتوى الرئيسي</a>
+
+  <header class="site-header">
+    <div class="header-inner container">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">BE</span>
+        <div>
+          <span class="brand-title">مسار Backend Mastery</span>
+          <span class="brand-sub">خطة 49 يومًا · من الأسبوع 4 للنهاية</span>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="التنقل الرئيسي">
+        <button type="button" class="nav-btn" data-view="dashboard" aria-current="page">لوحة التقدم</button>
+        <button type="button" class="nav-btn" data-view="schedule">الجدول والتاسكات</button>
+        <button type="button" class="nav-btn" data-view="projects">المشاريع الـ 7</button>
+        <button type="button" class="nav-btn" data-view="resources">الواجبات والمصادر</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="study-timer" aria-label="مؤقت جلسة المذاكرة">
+          <span id="timer-display" class="timer-readout" dir="ltr">00:00:00</span>
+          <button type="button" id="timer-toggle-btn" class="btn btn-sm btn-outline">بدء الجلسة</button>
+        </div>
+
+        <button type="button" id="theme-toggle-btn" class="btn btn-icon">
+          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          <span class="theme-icon-light" aria-hidden="true">☀️</span>
+          <span class="theme-label-dark visually-hidden">التبديل إلى الوضع الداكن</span>
+          <span class="theme-label-light visually-hidden">التبديل إلى الوضع الفاتح</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <div class="hero-bar">
+      <div>
+        <h1 id="main-content" tabindex="-1">لوحة متابعة الكورس والتاسكات العملية</h1>
+        <p id="server-status-note" class="muted">
+          272 درسًا عمليًا · 78 ساعة و43 دقيقة · 7 مشاريع حقيقية مباشرة داخل <code dir="ltr">d:\Route</code>
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" id="resume-next-btn" class="btn btn-primary">متابعة الدرس التالي ▶</button>
+        <button type="button" id="open-reset-btn" class="btn btn-ghost">إعادة ضبط التقدم</button>
+      </div>
+    </div>
+
+    <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view-section" aria-labelledby="dash-heading">
+      <h2 id="dash-heading" class="section-heading">ملخص الإنجاز والالتزام اليومي (3.5 – 4 ساعات)</h2>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">التقدم الكلي</span>
+          <strong id="stat-percent" class="stat-value">0%</strong>
+          <progress id="stat-progress-bar" max="100" value="0">0%</progress>
+          <span id="stat-videos-count" class="stat-meta">0 / 272 فيديو مكتمل</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">الساعات المنجزة</span>
+          <strong id="stat-hours-done" class="stat-value" dir="ltr">00:00</strong>
+          <span id="stat-hours-left" class="stat-meta">المتبقي: 78:43:59</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">مذاكرة اليوم (الجلسة)</span>
+          <strong id="stat-today-study" class="stat-value" dir="ltr">00:00</strong>
+          <span class="stat-meta">الهدف اليومي: 3.5 – 4 ساعات (فيديو + كود)</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">موعد الختام المستهدف</span>
+          <strong class="stat-value" dir="ltr">2027-01-16</strong>
+          <span id="stat-days-done" class="stat-meta">0 / 42 يوم دراسة مكتمل (قبل الشهرين بـ 11 يوم)</span>
+        </article>
+      </div>
+
+      <div class="two-col-grid">
+        <section class="panel-card" aria-labelledby="next-up-heading">
+          <h3 id="next-up-heading">الدرس والتاسك التالي</h3>
+          <div id="next-lesson-card" class="next-lesson-box"></div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="weeks-overview-heading">
+          <h3 id="weeks-overview-heading">تقدم الأسابيع السبعة</h3>
+          <div id="weeks-progress-list" class="weeks-mini-list"></div>
+        </section>
+      </div>
+
+      <section class="panel-card" aria-labelledby="today-schedule-heading">
+        <div class="panel-header">
+          <h3 id="today-schedule-heading">جلسة اليوم الحالي</h3>
+          <button type="button" class="btn btn-sm btn-outline" id="jump-to-schedule-btn">عرض الجدول الكامل</button>
+        </div>
+        <div id="active-day-preview"></div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: SCHEDULE & MICRO-TASKS -->
+    <section id="view-schedule" class="view-section" aria-labelledby="schedule-heading" hidden>
+      <div class="panel-header">
+        <h2 id="schedule-heading" class="section-heading">الجدول اليومي الكامل والتاسكات الصغيرة (42 يوم + 7 بوابات)</h2>
+        <button type="button" id="toggle-all-days-btn" class="btn btn-sm btn-outline" commandfor="days-accordion" command="--toggle-all" aria-expanded="false">
+          <span class="expand-lbl">فتح كل الأيام</span>
+          <span class="collapse-lbl">طي كل الأيام</span>
+        </button>
+      </div>
+
+      <form class="filters-bar" onsubmit="return false;">
+        <div class="filter-field filter-search">
+          <label for="search-input">ابحث في الفيديوهات أو التاسكات</label>
+          <input id="search-input" type="search" placeholder="مثال: Socket.io أو Stripe أو Joi أو CW14...">
+        </div>
+
+        <div class="filter-field">
+          <label for="week-filter">الأسبوع</label>
+          <select id="week-filter">
+            <option value="all">كل الأسابيع (1 – 7)</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="project-filter">المشروع</label>
+          <select id="project-filter">
+            <option value="all">كل المشاريع الـ 7</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="status-filter">الحالة</label>
+          <select id="status-filter">
+            <option value="all">الكل</option>
+            <option value="pending">المتبقي فقط</option>
+            <option value="done">المكتمل فقط</option>
+          </select>
+        </div>
+      </form>
+
+      <p id="filter-summary" class="muted filter-summary"></p>
+
+      <div id="days-accordion" class="accordion"></div>
+    </section>
+
+    <!-- VIEW 3: 7 PROJECTS -->
+    <section id="view-projects" class="view-section" aria-labelledby="projects-heading" hidden>
+      <h2 id="projects-heading" class="section-heading">المشاريع الـ 7 المتكاملة في مجلدات مستقلة</h2>
+      <p class="muted">كل مشروع مبني على التاسكات المتراكمة لفيديوهات مرحلته داخل مجلده المستقل في <code dir="ltr">d:\Route\</code>.</p>
+      <div id="projects-grid" class="projects-grid"></div>
+    </section>
+
+    <!-- VIEW 4: ASSIGNMENTS & RESOURCES -->
+    <section id="view-resources" class="view-section" aria-labelledby="resources-heading" hidden>
+      <h2 id="resources-heading" class="section-heading">الواجبات الرسمية (Assignments) وملفات المذاكرة</h2>
+      <p class="muted">افتح أي ملف PDF أو صورة أو ملخص مباشرة عبر السيرفر المحلي (أو من مجلد الكورس).</p>
+
+      <h3 class="sub-heading">التكليفات الرسمية ومسائل LeetCode Bonus</h3>
+      <div id="assignments-grid" class="resources-grid"></div>
+
+      <h3 class="sub-heading">ملاحظات ومخططات الأسابيع (4 – 20)</h3>
+      <div id="notes-grid" class="notes-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <span>Route Backend Mastery LMS · يشتغل محليًا على Node.js بدون مكتبات خارجية · حفظ التقدم تلقائيًا</span>
+  </footer>
+
+  <!-- NATIVE MODAL DIALOG: VIDEO PLAYER & TASK WORKSPACE -->
+  <dialog id="lesson-dialog" closedby="any" aria-labelledby="dialog-lesson-title">
+    <div class="dialog-shell">
+      <div class="dialog-top">
+        <div>
+          <span id="dialog-lesson-meta" class="badge"></span>
+          <h1 id="dialog-lesson-title" class="dialog-title" dir="ltr"></h1>
+        </div>
+        <button type="button" id="close-lesson-dialog-btn" class="btn btn-ghost btn-sm" aria-label="إغلاق نافذة الدرس">✕ إغلاق</button>
+      </div>
+
+      <div class="video-stage">
+        <video id="lesson-video" controls preload="metadata"></video>
+        <div id="video-fallback-banner" class="video-fallback" hidden>
+          <p>لتشغيل الفيديوهات مباشرة داخل المنصة، شغّل السيرفر المحلي عبر <code dir="ltr">start-platform.bat</code> أو <code dir="ltr">node server.js</code> في <code dir="ltr">d:\Route\course-platform</code>.</p>
+          <p class="muted" dir="ltr" id="video-disk-path"></p>
+        </div>
+      </div>
+
+      <div id="resume-status-bar" class="resume-bar" hidden>
+        <span id="resume-status-text" class="badge badge-ltr"></span>
+        <button type="button" id="restart-video-btn" class="btn btn-xs btn-outline">البدء من 00:00 ↺</button>
+      </div>
+
+      <div class="player-toolbar">
+        <div class="speed-group" role="group" aria-label="سرعة التشغيل">
+          <span>السرعة:</span>
+          <button type="button" class="btn btn-xs speed-btn" data-speed="1">1x</button>
+          <button type="button" class="btn btn-xs speed-btn" data-speed="1.25">1.25x</button>
+          <button type="button" class="btn btn-xs speed-btn" data-speed="1.5">1.5x</button>
+          <button type="button" class="btn btn-xs speed-btn" data-speed="2">2x</button>
+        </div>
+
+        <div class="nav-lesson-group">
+          <button type="button" id="prev-lesson-btn" class="btn btn-sm btn-outline">الدرس السابق</button>
+          <button type="button" id="toggle-lesson-done-btn" class="btn btn-sm btn-primary">تحديد كمكتمل ✓</button>
+          <button type="button" id="next-lesson-btn" class="btn btn-sm btn-outline">الدرس التالي</button>
+        </div>
+      </div>
+
+      <div class="dialog-tabs">
+        <div id="dialog-tablist" focusgroup="tablist nomemory" aria-label="تفاصيل الدرس">
+          <button type="button" id="tab-btn-task" role="tab" aria-selected="true" focusgroupstart>التاسك المطلوب وتفاصيل المشروع</button>
+          <button type="button" id="tab-btn-notes" role="tab" aria-selected="false">ملاحظاتي والكود</button>
+        </div>
+
+        <div id="panel-task" role="tabpanel" aria-labelledby="tab-btn-task" tabindex="0">
+          <div class="panel-inner">
+            <div class="task-callout">
+              <strong>التاسك الصغير لهذا الفيديو:</strong>
+              <p id="dialog-task-text"></p>
+            </div>
+            <div class="lesson-meta-rows">
+              <div class="lesson-dir-row">
+                <span><strong>المجلد المستهدف:</strong> <code id="dialog-project-dir" dir="ltr"></code></span>
+                <button type="button" id="dialog-open-vscode-btn" class="btn btn-sm btn-outline">فتح في VS Code ↗</button>
+                <span id="dialog-vscode-status" class="muted" aria-live="polite"></span>
+              </div>
+              <span><strong>مسار الفيديو:</strong> <code id="dialog-rel-path" dir="ltr"></code></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-notes" role="tabpanel" aria-labelledby="tab-btn-notes" hidden="until-found">
+          <div class="panel-inner">
+            <label for="lesson-note-input">سجّل ملاحظاتك أو أوامر Terminal المهمة لهذا الفيديو (تُحفظ تلقائيًا):</label>
+            <textarea id="lesson-note-input" rows="5" placeholder="اكتب ملخصك أو ملاحظات التطبيق هنا..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- NATIVE MODAL DIALOG: CONFIRM PROGRESS RESET -->
+  <dialog id="confirm-reset-dialog" closedby="any" aria-labelledby="reset-dialog-title">
+    <form method="dialog" class="confirm-shell">
+      <h1 id="reset-dialog-title" class="confirm-title">تأكيد إعادة ضبط التقدم</h1>
+      <p>سيتم مسح علامات إكمال الفيديوهات والملاحظات المحفوظة للبدء من الصفر. هل أنت متأكد؟</p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="btn btn-outline" autofocus>إلغاء</button>
+        <button type="submit" value="confirm" class="btn btn-danger">نعم، امسح التقدم</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="region" aria-label="الإشعارات"></div>
+
+  <script src="course-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
