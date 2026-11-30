@@ -1,0 +1,9 @@
+{
+  "name": "route-course-platform",
+  "version": "1.0.0",
+  "description": "Local interactive LMS platform for Route Backend Course (Weeks 4-20)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+progress.json
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
