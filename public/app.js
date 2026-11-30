@@ -277,7 +277,8 @@
       /* ignore */
     }
 
-    if (window.location.protocol.startsWith('http')) {
+    const isLocalHttp = window.location.protocol.startsWith('http') && !window.location.hostname.endsWith('.github.io');
+    if (isLocalHttp) {
       try {
         const res = await fetch('/api/progress');
         if (res.ok) {
@@ -954,7 +955,7 @@
       resumeBar.hidden = true;
     }
 
-    if (window.location.protocol.startsWith('http')) {
+    if (serverAvailable) {
       fallbackBanner.hidden = true;
       videoEl.hidden = false;
       videoEl.src = `/media?path=${encodeURIComponent(v.relPath)}`;
